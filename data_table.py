@@ -3,10 +3,13 @@ from glob import glob
 import subprocess
 from parsers import parse_for_pandas
 import matplotlib.pyplot as plt
+import os
 
 for f in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']:
 
-    path = '/home/james/Dropbox/ML_sims/f0_{0}hz/'.format(f)
+    # Use relative path or environment variable instead of hardcoded absolute path
+    base_dir = os.environ.get('ML_SIMS_DIR', './data')
+    path = os.path.join(base_dir, 'f0_{0}hz/'.format(f))
 
     first = True
     for path in sorted(glob(path+'*.dat'), key=lambda x: (int(x.split('/')[-1].split('_')[0]),
@@ -34,9 +37,10 @@ for f in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']:
                 fig.savefig('plots/mw={0}_dist={1}_q={2}_sdVk0.eps'.format(mw, dist, q))
                 plt.close()
 
-    subprocess.check_call(
-        'gs -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -dSAFER -sOutputFile={0}hz_sdvk0.pdf plots/*.eps'.format(f),
-        shell=True)
-    subprocess.check_call('mv {0}hz_sdvk0.pdf plots/ampl_plots/.'.format(f), shell=True)
+    subprocess.check_call([
+        'gs', '-sDEVICE=pdfwrite', '-dNOPAUSE', '-dBATCH', '-dSAFER',
+        '-sOutputFile={0}hz_sdvk0.pdf'.format(f)] + glob('plots/*.eps'))
+    subprocess.check_call(['mv', '{0}hz_sdvk0.pdf'.format(f), 'plots/ampl_plots/'])
 
-subprocess.check_call('rm plots/*.eps', shell=True)
+for eps_file in glob('plots/*.eps'):
+    subprocess.check_call(['rm', eps_file])
