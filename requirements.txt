@@ -1,0 +1,10 @@
+# Python dependencies for local_magnitude_site_amplification
+# Updated to secure, modern versions
+
+# Core scientific computing
+numpy>=1.24.0,<2.0.0
+pandas>=2.0.0,<3.0.0
+matplotlib>=3.7.0,<4.0.0
+
+# Note: SiteMethods module is imported but not found in the repository.
+# If this is an external package, it should be added here with proper version constraints.

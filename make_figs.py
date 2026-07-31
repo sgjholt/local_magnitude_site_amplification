@@ -1,5 +1,6 @@
 import subprocess
 from glob import glob
+import os
 
 import parsers as par
 import plot_routines as plr
@@ -8,7 +9,9 @@ import plot_routines as plr
 ## ------------------Distance/Mw/DeltaMl Plots------------------------------------------------------#
 for f in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']:
 
-   path = '/home/james/Dropbox/ML_sims/f0_{0}hz/'.format(f)
+   # Use relative path or environment variable instead of hardcoded absolute path
+   base_dir = os.environ.get('ML_SIMS_DIR', './data')
+   path = os.path.join(base_dir, 'f0_{0}hz/'.format(f))
 
    for path in sorted(glob(path+'*.dat'), key=lambda x: (int(x.split('/')[-1].split('_')[0]),
                                                              float(x.split('/')[-1].split('_')[1]),
@@ -18,12 +21,13 @@ for f in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']:
       plr.distance_v_deltaML(par.parse_deltaml_distance(path))
       plr.deltaML_v_ML(par.parse_deltaml_distance(path))
 
-   subprocess.check_call(
-       'gs -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -dSAFER -sOutputFile={0}hz_MagDistDelta_1.pdf plots/*.eps'.format(f),
-       shell=True)
-   subprocess.check_call('mv {0}hz_MagDistDelta_1.pdf plots/ampl_plots/.'.format(f), shell=True)
+   subprocess.check_call([
+       'gs', '-sDEVICE=pdfwrite', '-dNOPAUSE', '-dBATCH', '-dSAFER',
+       '-sOutputFile={0}hz_MagDistDelta_1.pdf'.format(f)] + glob('plots/*.eps'))
+   subprocess.check_call(['mv', '{0}hz_MagDistDelta_1.pdf'.format(f), 'plots/ampl_plots/'])
 
-subprocess.check_call('rm plots/*.eps', shell=True)
+for eps_file in glob('plots/*.eps'):
+    subprocess.check_call(['rm', eps_file])
 
 # ------------------Synthetic Amplification Function Plots------------------------------------------------------#
 # path = '/home/james/Dropbox/ML_sims/ampl/'

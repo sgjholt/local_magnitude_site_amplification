@@ -289,8 +289,8 @@ def wood_and_filt(freqs, plot=False):
 
     resp = np.zeros(len(freqs), dtype='complex')
     for i, freq in enumerate(freqs):
-        jw = np.complex(0, 2 * np.pi * freq)  # angular frequency
-        fac = np.complex(1, 0)
+        jw = complex(0, 2 * np.pi * freq)  # angular frequency
+        fac = complex(1, 0)
         for zero in paz['zeros']:  # numerator
             fac *= jw - zero
         for pole in paz['poles']:  # denominator
@@ -321,12 +321,12 @@ def resp(f, V=1, damp=1, T=0.8, n=0, kind='instrument', plot=False):
     """
     
     if kind != 'instrument': # this is for ground motion assumes source given in displacement
-        return (2*np.pi*f*np.complex(1j))**n
-    
-    resp = -V*(f**2)/(((f**2)-(1/T)**2) - 2*f*(1/T)*np.complex(1j)*damp)
+        return (2*np.pi*f*1j)**n
+
+    resp = -V*(f**2)/(((f**2)-(1/T)**2) - 2*f*(1/T)*1j*damp)
     
     if plot:
-        plt.loglog(f, np.abs(resp/(2*np.pi*f*np.complex(1j))**n))
+        plt.loglog(f, np.abs(resp/(2*np.pi*f*1j)**n))
         if n==0:
             plt.ylabel('Displacement')
         if n==1:
@@ -336,7 +336,7 @@ def resp(f, V=1, damp=1, T=0.8, n=0, kind='instrument', plot=False):
         plt.xlabel('Frequency [Hz]')
         plt.grid(which='both')
     else:
-        return resp * (2*np.pi*f*np.complex(1j))**n
+        return resp * (2*np.pi*f*1j)**n
 
 
 def check_distance(r, mw):
@@ -358,10 +358,10 @@ def check_distance(r, mw):
 
 
 def delta_ml(surface_acc_spec, borehole_acc_spec, wood_and_resp):
-    
+
     # convert to displacement
-    surface_acc_spec /= (2*np.pi*f*np.complex(1j))**2 
-    borehole_acc_spec /= (2*np.pi*f*np.complex(1j))**2 
+    surface_acc_spec /= (2*np.pi*f*1j)**2
+    borehole_acc_spec /= (2*np.pi*f*1j)**2 
     
     # apply the WA response
     surface_acc_spec *= wood_and_resp
@@ -374,11 +374,11 @@ def delta_ml(surface_acc_spec, borehole_acc_spec, wood_and_resp):
     return np.mean(np.log10(np.abs(srf_wa).max(axis=1) / np.abs(bh_wa).max(axis=1)))
 
 def peak_ground_motion(surface_acc_spec, borehole_acc_spec, unit=0):
-    
+
     # convert to disp if unit=0, vel if unit=1, acc if unit=2
     #if unit in [0, 1]:
-    surface_acc_spec /= (2*np.pi*f*np.complex(1j))**np.abs(unit-2) # integration so opposite rules apply
-    borehole_acc_spec /= (2*np.pi*f*np.complex(1j))**np.abs(unit-2)
+    surface_acc_spec /= (2*np.pi*f*1j)**np.abs(unit-2) # integration so opposite rules apply
+    borehole_acc_spec /= (2*np.pi*f*1j)**np.abs(unit-2)
     # not convolved w/instrument/damped oscillator = true peak ground motion
     srf_gm = np.fft.irfft(surface_acc_spec) * len(surface_acc_spec[0])
     bh_gm = np.fft.irfft(borehole_acc_spec) * len(borehole_acc_spec[0])
